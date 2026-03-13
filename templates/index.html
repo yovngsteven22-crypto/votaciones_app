@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Votaciones</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Crimson+Pro:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --gold: #C9A84C;
+            --gold-light: #E8C97A;
+            --dark: #0A0A0A;
+            --white: #F5F0E8;
+        }
+
+        body {
+            font-family: 'Crimson Pro', serif;
+            background: var(--dark);
+            color: var(--white);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ── HERO con imagen de fondo ── */
+        .hero {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* Imagen de fondo — reemplaza la URL con tu imagen real */
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background-image: url('/static/img/imagen.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            transform: scale(1.05);
+            transition: transform 8s ease;
+        }
+        .hero:hover .hero-bg { transform: scale(1.0); }
+
+        /* Overlay oscuro sobre la imagen */
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                to bottom,
+                rgba(0,0,0,0.55) 0%,
+                rgba(0,0,0,0.35) 50%,
+                rgba(0,0,0,0.75) 100%
+            );
+        }
+
+        /* Contenido centrado sobre la imagen */
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            padding: 2rem;
+            animation: fadeUp 1.2s ease both;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero-eyebrow {
+            font-family: 'Crimson Pro', serif;
+            font-size: 0.85rem;
+            letter-spacing: 0.35em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 1.2rem;
+            opacity: 0;
+            animation: fadeUp 1s ease 0.3s both;
+        }
+
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.8rem, 7vw, 6rem);
+            font-weight: 900;
+            line-height: 1.05;
+            color: var(--white);
+            text-shadow: 0 4px 30px rgba(0,0,0,0.5);
+            margin-bottom: 1.5rem;
+            opacity: 0;
+            animation: fadeUp 1s ease 0.5s both;
+        }
+
+        .hero-title span {
+            color: var(--gold);
+            display: block;
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            font-weight: 300;
+            color: rgba(245,240,232,0.8);
+            max-width: 500px;
+            margin: 0 auto 3rem;
+            line-height: 1.7;
+            opacity: 0;
+            animation: fadeUp 1s ease 0.7s both;
+        }
+
+        /* Botones */
+        .btn-group {
+            display: flex;
+            gap: 1.2rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            opacity: 0;
+            animation: fadeUp 1s ease 0.9s both;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.9rem 2.4rem;
+            font-family: 'Crimson Pro', serif;
+            font-size: 1rem;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            text-decoration: none;
+            border-radius: 2px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--gold);
+            color: var(--dark);
+        }
+        .btn-primary:hover {
+            background: var(--gold-light);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(201,168,76,0.35);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--white);
+            border: 1.5px solid rgba(245,240,232,0.5);
+        }
+        .btn-outline:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+            transform: translateY(-2px);
+        }
+
+        /* Scroll indicator */
+        .scroll-hint {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            color: rgba(245,240,232,0.5);
+            font-size: 0.75rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            animation: bounce 2s infinite;
+        }
+        .scroll-hint::after {
+            content: '';
+            display: block;
+            width: 1px;
+            height: 40px;
+            background: linear-gradient(to bottom, rgba(201,168,76,0.6), transparent);
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50%       { transform: translateX(-50%) translateY(8px); }
+        }
+
+        /* ── Sección de cards ── */
+        .section {
+            padding: 6rem 2rem;
+            background: var(--dark);
+        }
+
+        .section-inner {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .section-label {
+            font-size: 0.8rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 3rem;
+            text-align: center;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.5px;
+            background: rgba(201,168,76,0.15);
+            border: 1.5px solid rgba(201,168,76,0.15);
+        }
+
+        .card {
+            background: #0F0F0F;
+            padding: 3rem 2.5rem;
+            text-decoration: none;
+            color: var(--white);
+            transition: background 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: var(--gold);
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+            transform-origin: left;
+        }
+        .card:hover { background: #161616; }
+        .card:hover::before { transform: scaleX(1); }
+
+        .card-icon {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            display: block;
+        }
+        .card-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.8rem;
+            color: var(--white);
+        }
+        .card-desc {
+            font-size: 1rem;
+            color: rgba(245,240,232,0.55);
+            line-height: 1.7;
+        }
+        .card-arrow {
+            display: inline-block;
+            margin-top: 1.5rem;
+            font-size: 0.85rem;
+            letter-spacing: 0.15em;
+            color: var(--gold);
+            text-transform: uppercase;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            font-size: 0.85rem;
+            color: rgba(245,240,232,0.25);
+            border-top: 1px solid rgba(201,168,76,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HERO con imagen de fondo grande -->
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-overlay"></div>
+
+        <div class="hero-content">
+            <p class="hero-eyebrow">República · Democracia · Participación</p>
+            <h1 class="hero-title">
+                Sistema de
+                <span>Votaciones</span>
+            </h1>
+            <p class="hero-subtitle">
+                Consulta tu puesto de votación o registra ciudadanos de manera segura y eficiente.
+            </p>
+            <div class="btn-group">
+                <a href="/consulta" class="btn btn-primary">Consultar puesto</a>
+                <a href="/registro" class="btn btn-outline">Registrar ciudadano</a>
+            </div>
+        </div>
+
+        <div class="scroll-hint">Explorar</div>
+    </section>
+
+    <!-- Cards de acceso rápido -->
+    <section class="section">
+        <div class="section-inner">
+            <p class="section-label">¿Qué deseas hacer?</p>
+            <div class="cards">
+                <a class="card" href="/consulta">
+                    <span class="card-icon">🗳️</span>
+                    <div class="card-title">Consultar Puesto</div>
+                    <p class="card-desc">Ingresa tu número de identificación y encuentra tu lugar de votación, mesa y zona asignada.</p>
+                    <span class="card-arrow">Consultar →</span>
+                </a>
+                <a class="card" href="/registro">
+                    <span class="card-icon">📋</span>
+                    <div class="card-title">Registrar Ciudadano</div>
+                    <p class="card-desc">Añade un nuevo ciudadano al sistema y asígnale su puesto de votación correspondiente.</p>
+                    <span class="card-arrow">Registrar →</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        Sistema de Votaciones &mdash; Todos los derechos reservados
+    </footer>
+
+</body>
+</html>
